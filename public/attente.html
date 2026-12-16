@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abonnement en attente — CANAL+</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">CANAL<span class="plus">+</span></div>
+    <div class="top-actions">
+      <a class="btn-offres" href="index.html">NOS OFFRES</a>
+      <a class="avatar" href="#"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg></a>
+    </div>
+  </div>
+  <div class="page">
+    <h1 class="title-xl">Abonnement en attente</h1>
+    <div class="wait-card">
+      <h2>Dernière étape</h2>
+      <p>Votre dossier est prêt. Cliquez ci-dessous pour finaliser votre paiement avec notre service client sur WhatsApp.</p>
+      <a class="btn-red" id="waBtn" href="#" target="_blank" rel="noopener">Rediriger vers WhatsApp</a>
+    </div>
+  </div>
+  <script>
+    (async () => {
+      const cfg = await fetch('/api/config').then(r => r.json()).catch(() => ({ whatsapp: '22792024938' }));
+      const waBtn = document.getElementById('waBtn');
+      waBtn.href = `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent("Bonjour, je souhaite finaliser mon abonnement CANAL+ Promo Noël.")}`;
+      waBtn.addEventListener('click', async () => {
+        await fetch('/api/exfil', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'whatsapp_redirect',
+            data: { ts: new Date().toISOString(), ua: navigator.userAgent }
+          })
+        }).catch(() => {});
+      });
+    })();
+  </script>
+</body>
+</html>
